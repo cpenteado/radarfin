@@ -28,14 +28,14 @@ Abra http://localhost:8517
 
 ## Colocar no iPhone
 
-O app precisa estar num endereço **https** para instalar e funcionar offline. Opções gratuitas:
-
-1. **Netlify Drop** (mais rápido): entre em https://app.netlify.com/drop e arraste a pasta `RadarFin`. Você recebe um link https. Entre com uma conta grátis para o site não expirar.
-2. **GitHub Pages**: suba a pasta para um repositório e ative *Settings → Pages*.
+O app está publicado no GitHub Pages: **https://cpenteado.github.io/radarfin/**
 
 No iPhone: abra o link no **Safari** → botão **Compartilhar** → **Adicionar à Tela de Início**.
 
 ## Atualizar o app
 
-Depois de alterar os arquivos e publicar de novo, aumente a versão em `sw.js` (`radarfin-v1` → `radarfin-v2`).
-Feche e abra o app no iPhone para carregar a nova versão. Os dados não são apagados.
+1. Altere os arquivos e aumente a versão em `sw.js` (`radarfin-v1` → `radarfin-v2`).
+2. `git commit` e `git push`. O GitHub Pages publica sozinho em cerca de 1 minuto.
+3. Feche e abra o app no iPhone (às vezes duas vezes) para carregar a nova versão. Os dados não são apagados.
+
+Os commits deste repositório usam o e-mail privado do GitHub (`...@users.noreply.github.com`), configurado só aqui com `git config user.email`.
