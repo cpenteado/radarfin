@@ -1,0 +1,6 @@
+# configurações locais do editor/Claude
+.claude/
+.vscode/
+# backups exportados pelo app (contêm dados pessoais)
+radarfin-backup-*.json
+radarfin-*.csv
