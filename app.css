@@ -137,19 +137,18 @@ button.row:active { background: color-mix(in srgb, var(--line) 60%, transparent)
 .row-main { min-width: 0; }
 .row-amount { font: 600 16px var(--num); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
 .row-amount small { display: block; font: 400 12px var(--body); color: var(--muted); }
-.dot { width: 10px; height: 10px; border-radius: 50%; }
-.dot.in { background: var(--in); }
-.dot.out { background: var(--out); }
+/* Ícone da categoria: a cor diz se é entrada ou saída */
+.cat-ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.cat-ico.in { color: var(--in); }
+.cat-ico.out { color: var(--out); }
 .tag { display: inline-block; font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: 6px; margin-left: 6px; vertical-align: 1px; }
 .tag-pend { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
 .tag-prev { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
 .tag-late { background: color-mix(in srgb, var(--out) 14%, transparent); color: var(--out); }
 .tag-skip { background: var(--line); color: var(--muted); }
 
-/* Conta fixa ainda não paga: anel vazado + valor mais leve */
-.dot.ring { background: none; border: 2px solid currentColor; }
-.dot.ring.in { color: var(--in); }
-.dot.ring.out { color: var(--out); }
+/* Conta fixa ainda não paga: ícone mais apagado + valor mais leve */
+.cat-ico.planned { opacity: .5; }
 .row.planned { background: color-mix(in srgb, var(--bg) 55%, var(--surface)); }
 .row.planned .row-amount { font-weight: 500; opacity: .8; }
 .row.skipped .row-title, .row.skipped .row-amount { text-decoration: line-through; opacity: .55; }
@@ -157,7 +156,15 @@ button.row:active { background: color-mix(in srgb, var(--line) 60%, transparent)
 .row-hit { border: 0; background: none; padding: 0; text-align: left; width: 100%; }
 
 /* Categorias */
-.cat-row { grid-template-columns: 1fr auto auto; gap: 8px; }
+.cat-row { grid-template-columns: auto 1fr auto auto; gap: 8px; }
+.cat-row .mini-btn { padding: 6px 8px; }
+.ico-btn { display: grid; place-items: center; width: 36px; height: 36px; margin: -6px -4px -6px -8px; border: 0; border-radius: 10px; background: none; }
+.ico-btn:active { background: var(--line); }
+.ico-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; margin-bottom: 14px; }
+.ico-pick { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.ico-pick .cat-ico { width: 24px; height: 24px; }
+.ico-pick.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.ico-pick:active { background: var(--line); }
 .mini-btn { border: 1px solid var(--line); background: none; border-radius: 9px; padding: 6px 10px; font-size: 13px; color: var(--accent); }
 .mini-btn.danger { color: var(--out); }
 .mini-btn:active { background: var(--line); }

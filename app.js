@@ -7,6 +7,11 @@ const DEFAULT_CATS = {
   out: ['Moradia', 'Contas da casa', 'Mercado', 'Alimentação', 'Delivery', 'Transporte', 'Saúde', 'Educação', 'Lazer', 'Assinaturas', 'Cartão de crédito', 'Impostos e taxas', 'Outros'],
   in: ['Salário', 'Freelance', 'Rendimentos', 'Reembolso', 'Outros'],
 };
+// Ícone padrão de cada categoria. O que o usuário escolher fica em state.icons.
+const DEFAULT_ICONS = {
+  out: { Moradia: 'home', 'Contas da casa': 'bolt', Mercado: 'cart', Alimentação: 'food', Delivery: 'scooter', Transporte: 'car', Saúde: 'heart', Educação: 'study', Lazer: 'ticket', Assinaturas: 'repeat', 'Cartão de crédito': 'card', 'Impostos e taxas': 'receipt', Outros: 'dots' },
+  in: { Salário: 'briefcase', Freelance: 'laptop', Rendimentos: 'growth', Reembolso: 'refund', Outros: 'dots' },
+};
 
 /*
  Modelo de conta fixa (rec):
@@ -18,7 +23,7 @@ const DEFAULT_CATS = {
  Pagamento de uma ocorrência = lançamento (tx) com recId + ref (mês).
 */
 function freshState() {
-  return { version: 2, tx: [], rec: [], cats: structuredClone(DEFAULT_CATS), settings: { remindDays: 5 } };
+  return { version: 2, tx: [], rec: [], cats: structuredClone(DEFAULT_CATS), icons: { out: {}, in: {} }, settings: { remindDays: 5 } };
 }
 function load() {
   try {
@@ -44,6 +49,7 @@ function normalize(s) {
     tx: Array.isArray(s.tx) ? s.tx : [],
     rec: (Array.isArray(s.rec) ? s.rec : []).map((r) => ({ end: '', skips: [], versions: [], overrides: {}, ...r })),
     cats: { out: s.cats?.out?.length ? [...s.cats.out] : base.cats.out, in: s.cats?.in?.length ? [...s.cats.in] : base.cats.in },
+    icons: { out: { ...(s.icons?.out || {}) }, in: { ...(s.icons?.in || {}) } },
     settings: { ...base.settings, ...(s.settings || {}) },
   };
   if ((s.version || 1) < 2) insertCat(n.cats.out, 'Delivery', 'Alimentação');
@@ -192,7 +198,10 @@ function catUsage(type, name) {
 function renameCat(type, from, to) {
   const list = state.cats[type];
   const i = list.indexOf(from);
-  if (list.includes(to)) list.splice(i, 1); else list[i] = to;
+  const icons = state.icons[type];
+  if (list.includes(to)) list.splice(i, 1); // juntar: fica o ícone da categoria que já existia
+  else { list[i] = to; icons[to] = iconKey(type, from); }
+  delete icons[from];
   const fix = (o) => { if (o && o.cat === from) o.cat = to; };
   state.tx.forEach((t) => t.type === type && fix(t));
   state.rec.forEach((r) => {
@@ -203,6 +212,52 @@ function renameCat(type, from, to) {
   });
   if (state.settings.lastCat?.[type] === from) state.settings.lastCat[type] = to;
 }
+
+/* Ícones de categoria: traço simples em grade 24x24, pintados com a cor do texto. */
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  wifi: '<path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path d="M8.7 16a5 5 0 0 1 6.6 0"/><path d="M12 19.5h.01"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',
+  cart: '<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
+  bag: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  food: '<path d="M7 3v18"/><path d="M4 3v5a3 3 0 0 0 6 0V3"/><path d="M17 21V3c-2.2 1.2-3 3.6-3 7v3h3"/>',
+  coffee: '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/>',
+  scooter: '<circle cx="6" cy="17.5" r="2.5"/><circle cx="18" cy="17.5" r="2.5"/><path d="M8.5 17.5h5l2-6"/><path d="M18 17.5 15 6h-2.5"/><rect x="3" y="8" width="6" height="5" rx="1"/>',
+  car: '<path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/><path d="M9.3 17h5.4"/>',
+  bus: '<rect x="5" y="3" width="14" height="15" rx="2"/><path d="M5 11h14"/><path d="M7 18v3M17 18v3"/><path d="M8.5 14.5h.01M15.5 14.5h.01"/>',
+  fuel: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M4 10h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.5 5.7 3.5 9s-1 6.3-3.5 9c-2.5-2.7-3.5-5.7-3.5-9s1-6.3 3.5-9z"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/>',
+  dumbbell: '<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',
+  study: '<path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v5"/>',
+  ticket: '<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9"/><path d="M12 8v13"/><path d="M12 8C10.5 4 6 4 7 6.5S12 8 12 8zm0 0c1.5-4 6-4 5-1.5S12 8 12 8z"/>',
+  shirt: '<path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c0 1.7-1.8 3-4 3S8 4.7 8 3z"/>',
+  paw: '<circle cx="8" cy="6.5" r="1.6"/><circle cx="16" cy="6.5" r="1.6"/><circle cx="4.8" cy="11.5" r="1.6"/><circle cx="19.2" cy="11.5" r="1.6"/><path d="M12 12c-3 0-5.5 3.5-5.5 6 0 1.7 1.5 2.5 3 2 1-.3 1.6-.6 2.5-.6s1.5.3 2.5.6c1.5.5 3-.3 3-2 0-2.5-2.5-6-5.5-6z"/>',
+  repeat: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/>',
+  receipt: '<path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.9-2.8 2.1 0 2.8 5.6 1.4 5.6 4.2 0 1.2-1.2 2.1-2.8 2.1-1.2 0-2.3-.5-2.8-1.4M12 6v1.8M12 16.2V18"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M3 13h18"/>',
+  laptop: '<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/>',
+  growth: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  refund: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  tag: '<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  dots: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/>',
+};
+const ICON_NAMES = { home: 'Casa', bolt: 'Energia', drop: 'Água', wifi: 'Internet', phone: 'Celular', cart: 'Carrinho', bag: 'Sacola', food: 'Talheres', coffee: 'Café', scooter: 'Moto de entrega', car: 'Carro', bus: 'Ônibus', fuel: 'Combustível', globe: 'Viagem', heart: 'Saúde', shield: 'Seguro', dumbbell: 'Academia', study: 'Estudo', ticket: 'Ingresso', music: 'Música', gift: 'Presente', shirt: 'Roupa', paw: 'Pet', repeat: 'Assinatura', card: 'Cartão', receipt: 'Recibo', coin: 'Dinheiro', briefcase: 'Trabalho', laptop: 'Notebook', growth: 'Rendimento', refund: 'Devolução', star: 'Estrela', tag: 'Etiqueta', dots: 'Outros' };
+function iconKey(type, cat) {
+  const k = state.icons[type]?.[cat] || DEFAULT_ICONS[type]?.[cat];
+  return ICONS[k] ? k : 'tag';
+}
+const iconSVG = (key, cls = '') => `<svg class="cat-ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[key] || ICONS.tag}</svg>`;
+const catIcon = (type, cat, cls = '') => iconSVG(iconKey(type, cat), `${type} ${cls}`);
+
 const lastCat = (type) => (state.cats[type].includes(state.settings.lastCat?.[type]) ? state.settings.lastCat[type] : state.cats[type][0]);
 
 /* ================= Renderização ================= */
@@ -247,7 +302,7 @@ function upcomingRow(it) {
 function txRow(t) {
   const sub = [t.cat, t.recId ? 'conta fixa' : ''].filter(Boolean).join(', ');
   return `<button class="row" data-act="edit-tx" data-id="${t.id}">
-    <span class="dot ${t.type}"></span>
+    ${catIcon(t.type, t.cat)}
     <div class="row-main">
       <div class="row-title">${esc(t.desc)}${t.paid === false ? '<span class="tag tag-pend">pendente</span>' : ''}</div>
       <div class="row-sub">${esc(sub)}</div>
@@ -263,7 +318,7 @@ function occRow(o, skipped) {
     : `<span class="tag ${late ? 'tag-late' : 'tag-prev'}">${late ? (o.type === 'out' ? 'vencido' : 'atrasado') : 'previsto'}</span>`;
   const sub = [o.cat, 'conta fixa', o.custom ? 'valor ajustado' : ''].filter(Boolean).join(', ');
   return `<button class="row planned${skipped ? ' skipped' : ''}" data-act="${skipped ? 'unskip' : 'edit-occ'}" data-rec="${o.rec.id}" data-ym="${o.ym}">
-    <span class="dot ring ${o.type}"></span>
+    ${catIcon(o.type, o.cat, 'planned')}
     <div class="row-main">
       <div class="row-title">${esc(o.desc)}${tag}</div>
       <div class="row-sub">${esc(sub)}</div>
@@ -733,6 +788,7 @@ function openCategories(type = 'out') {
     <div class="list" style="margin-top:12px">${list.map((c, i) => {
       const n = catUsage(type, c);
       return `<div class="row cat-row">
+        <button class="ico-btn" type="button" data-ico="${i}" aria-label="Trocar ícone de ${esc(c)}">${catIcon(type, c)}</button>
         <div class="row-main"><div class="row-title">${esc(c)}</div><div class="row-sub">${n ? `${n} ${n === 1 ? 'uso' : 'usos'}` : 'sem uso'}</div></div>
         <button class="mini-btn" type="button" data-ren="${i}">Renomear</button>
         <button class="mini-btn danger" type="button" data-rem="${i}" aria-label="Remover ${esc(c)}">Remover</button>
@@ -742,7 +798,7 @@ function openCategories(type = 'out') {
       <input name="name" placeholder="Nova categoria" maxlength="30" required aria-label="Nome da nova categoria">
       <button class="btn small" type="submit">Adicionar</button>
     </form>
-    <p class="hint">Renomear atualiza todos os lançamentos e contas fixas. Remover só tira a categoria da lista: o que já foi lançado com ela continua igual nos relatórios.</p>`;
+    <p class="hint">Toque no ícone para trocar. Renomear atualiza todos os lançamentos e contas fixas. Remover só tira a categoria da lista: o que já foi lançado com ela continua igual nos relatórios.</p>`;
   openSheet('Categorias', html, (root) => {
     bindSeg(root, 'ctype', (t) => openCategories(t));
     const exists = (name) => list.find((c) => c.toLowerCase() === name.toLowerCase());
@@ -755,6 +811,7 @@ function openCategories(type = 'out') {
       renameCat(type, old, dup && dup !== old ? dup : name);
       save(); render(); openCategories(type); toast('Categoria renomeada');
     }));
+    root.querySelectorAll('[data-ico]').forEach((b) => b.addEventListener('click', () => openIconPicker(type, list[Number(b.dataset.ico)])));
     root.querySelectorAll('[data-rem]').forEach((b) => b.addEventListener('click', () => {
       const c = list[Number(b.dataset.rem)];
       if (list.length <= 1) { toast('Mantenha pelo menos uma categoria'); return; }
@@ -771,6 +828,22 @@ function openCategories(type = 'out') {
       insertCat(list, name, null);
       save(); openCategories(type); toast('Categoria adicionada');
     });
+  });
+}
+
+function openIconPicker(type, cat) {
+  const cur = iconKey(type, cat);
+  const html = `<div class="ico-grid" role="group" aria-label="Ícones">${Object.keys(ICONS).map((k) =>
+    `<button type="button" class="ico-pick${k === cur ? ' on' : ''}" data-k="${k}" aria-pressed="${k === cur}" aria-label="${ICON_NAMES[k] || k}">${iconSVG(k, type)}</button>`).join('')}</div>
+    <button class="btn ghost" type="button" id="icoBack">Voltar às categorias</button>`;
+  openSheet(`Ícone de ${esc(cat)}`, html, (root) => {
+    $('.ico-grid', root).addEventListener('click', (e) => {
+      const b = e.target.closest('[data-k]');
+      if (!b) return;
+      state.icons[type][cat] = b.dataset.k;
+      save(); render(); openCategories(type); toast('Ícone atualizado');
+    });
+    $('#icoBack', root).addEventListener('click', () => openCategories(type));
   });
 }
 
