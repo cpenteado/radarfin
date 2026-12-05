@@ -6,8 +6,10 @@ Controle pessoal de finanças para iPhone: entradas e saídas, contas fixas, lem
 ## O que ele faz
 
 - **Início**: saldo do mês, entradas x saídas, saldo previsto e as contas que vencem nos próximos dias (vencidas aparecem em vermelho).
-- **Lançamentos**: tudo o que entrou e saiu no mês, agrupado por dia. Toque num item para editar ou excluir.
-- **Fixas**: aluguel, luz, salário, IPVA... (mensais ou anuais). Toque em **Pagar** ou **Receber** para registrar o valor real do mês, ou pule um mês.
+- **Lançamentos**: tudo o que entrou e saiu no mês, agrupado por dia, incluindo as contas fixas ainda não pagas (marcadas como "previsto"), também nos meses futuros. Toque numa conta prevista para mudar o valor ou a data **só naquele mês** ou **daquele mês em diante**. Os meses anteriores nunca mudam.
+- **Fixas**: aluguel, luz, salário, IPVA... (todo mês ou todo ano). A conta só existe a partir do primeiro vencimento. Toque em **Pagar** ou **Receber** para registrar o valor real do mês, ou pule um mês.
+- **Novo lançamento (+)**: escolha "Não repete", "Todo mês" ou "Todo ano".
+- **Categorias** (Ajustes → Editar categorias): renomear atualiza todo o histórico; remover só tira a categoria da lista, sem mexer no que já foi lançado.
 - **Relatório**: totais do mês, gastos por categoria, gráfico dos últimos 6 meses e um resumo para compartilhar.
 - **Ajustes** (engrenagem): quantos dias antes avisar, categorias, backup/restauração e exportação para planilha (.csv).
 - **Lembretes no Calendário do iPhone**: em *Fixas*, o botão "Adicionar lembretes ao Calendário" gera eventos repetidos com alerta antes e no dia do vencimento. Assim o iPhone avisa mesmo com o app fechado.
