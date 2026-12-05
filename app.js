@@ -545,7 +545,9 @@ function openTxForm(tx, preset = {}) {
     bindSeg(root, 'repeat', (r) => { if (r !== 'nao') f.paid.checked = false; sync(); });
     f.date.addEventListener('change', sync);
     sync();
-    if (!editing) setTimeout(() => f.amount.focus(), 250);
+    // Foco direto, ainda dentro do toque no "+": o iPhone só abre o teclado
+    // se o foco acontecer no mesmo toque (com setTimeout ele ignora).
+    if (!editing) f.amount.focus({ preventScroll: true });
     f.addEventListener('submit', (e) => {
       e.preventDefault();
       const amount = parseMoney(f.amount.value);
