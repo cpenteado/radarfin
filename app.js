@@ -95,7 +95,10 @@ function dayLabel(ds) {
 }
 const shortDate = (ds) => toDate(ds).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 
-const ui = { tab: 'inicio', ym: currentYM(), filter: 'all' };
+const ui = { tab: 'inicio', ym: currentYM(), filter: 'all', showBalance: false };
+
+const EYE_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_CLOSED = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.6 3.6M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5.1-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>';
 
 /* ================= Regras: contas fixas ================= */
 /** A conta existe neste mês? (ignora "pular") */
@@ -280,26 +283,24 @@ function renderInicio() {
   const days = Number(state.settings.remindDays) || 0;
   const recent = txOfMonth(ui.ym).slice(0, 6);
 
-  let forecast = '';
-  if (tot.pendIn || tot.pendOut) {
-    const parts = [];
-    if (tot.pendOut) parts.push(`faltam ${fmt(tot.pendOut)} a pagar`);
-    if (tot.pendIn) parts.push(`${fmt(tot.pendIn)} a receber`);
-    forecast = `<p class="forecast">Previsto no fim do mês: <b>${fmt(tot.forecast)}</b><br>${parts.join(' e ')}</p>`;
-  }
+  // Valores ficam ocultos até tocar no olho (volta a ocultar toda vez que o app abre).
+  const show = ui.showBalance;
+  const money = (c) => (show ? fmt(c) : 'R$ *,**');
 
   return `
   <section class="balance" aria-label="Saldo do mês">
-    <p class="balance-label">Saldo ${isCurrent ? 'deste mês' : 'do mês'}</p>
-    <p class="balance-value num ${tot.bal < 0 ? 'out' : ''}">${fmt(tot.bal)}</p>
-    <div class="split" role="img" aria-label="Entradas ${fmt(tot.inc)}, saídas ${fmt(tot.out)}">
+    <div class="balance-top">
+      <p class="balance-label">Saldo ${isCurrent ? 'deste mês' : 'do mês'}</p>
+      <button class="eye-btn" data-act="toggle-balance" aria-pressed="${show}" aria-label="${show ? 'Ocultar valores' : 'Mostrar valores'}">${show ? EYE_OPEN : EYE_CLOSED}</button>
+    </div>
+    <p class="balance-value num ${show && tot.bal < 0 ? 'out' : ''}">${money(tot.bal)}</p>
+    <div class="split" role="img" aria-label="${show ? `Entradas ${fmt(tot.inc)}, saídas ${fmt(tot.out)}` : 'Entradas e saídas do mês'}">
       <span class="s-in" style="flex-grow:${sum ? pIn : 1}"></span><span class="s-out" style="flex-grow:${sum ? pOut : 1}"></span>
     </div>
     <div class="split-legend">
-      <div class="in">Entradas<b>${fmt(tot.inc)}</b></div>
-      <div class="out right">Saídas<b>${fmt(tot.out)}</b></div>
+      <div class="in">Entradas<b>${money(tot.inc)}</b></div>
+      <div class="out right">Saídas<b>${money(tot.out)}</b></div>
     </div>
-    ${forecast}
   </section>
 
   <section class="section">
@@ -911,6 +912,7 @@ view.addEventListener('click', (e) => {
   else if (act === 'new-tx') openTxForm();
   else if (act === 'new-rec') openTxForm(null, { repeat: 'mensal' });
   else if (act === 'filter') { ui.filter = b.dataset.v; render(); }
+  else if (act === 'toggle-balance') { ui.showBalance = !ui.showBalance; render(); $('[data-act="toggle-balance"]')?.focus(); }
   else if (act === 'goto') { ui.tab = b.dataset.tab; render(); scrollTo(0, 0); }
   else if (act === 'ics') exportICS();
   else if (act === 'share-report') shareReport();
