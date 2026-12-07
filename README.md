@@ -5,11 +5,12 @@ Controle pessoal de finanças para iPhone: entradas e saídas, contas fixas, lem
 
 ## O que ele faz
 
-- **Início**: saldo do mês, entradas x saídas, saldo previsto e as contas que vencem nos próximos dias (vencidas aparecem em vermelho).
-- **Lançamentos**: tudo o que entrou e saiu no mês, agrupado por dia, incluindo as contas fixas ainda não pagas (marcadas como "previsto"), também nos meses futuros. Toque numa conta prevista para mudar o valor ou a data **só naquele mês** ou **daquele mês em diante**. Os meses anteriores nunca mudam.
+- **Início**: saldo do mês e entradas x saídas, que abrem ocultos (`R$ *,**`). Toque no olho para mostrar ou esconder. Abaixo, as contas que vencem nos próximos dias (vencidas aparecem em vermelho).
+- **Lançamentos**: tudo o que entrou e saiu no mês, agrupado por dia e com o ícone da categoria em cada linha, incluindo as contas fixas ainda não pagas (marcadas como "previsto"), também nos meses futuros. Toque numa conta prevista para mudar o valor ou a data **só naquele mês** ou **daquele mês em diante**. Os meses anteriores nunca mudam.
 - **Fixas**: aluguel, luz, salário, IPVA... (todo mês ou todo ano). A conta só existe a partir do primeiro vencimento. Toque em **Pagar** ou **Receber** para registrar o valor real do mês, ou pule um mês.
-- **Novo lançamento (+)**: escolha "Não repete", "Todo mês" ou "Todo ano".
-- **Categorias** (Ajustes → Editar categorias): renomear atualiza todo o histórico; remover só tira a categoria da lista, sem mexer no que já foi lançado.
+- **Novo lançamento (+)**: abre com o campo Valor já selecionado e o teclado numérico na tela. Escolha "Não repete", "Todo mês" ou "Todo ano".
+- **Categoria automática**: ao digitar uma descrição que você já usou (ex.: "iFood"), o app escolhe a categoria da última vez (ex.: Delivery) e avisa logo abaixo. Maiúsculas e acentos não importam. Se você trocar a categoria na mão, ele para de sugerir naquele lançamento. As descrições antigas também aparecem como sugestão enquanto você digita.
+- **Categorias** (Ajustes → Editar categorias): toque no ícone ao lado do nome para escolher outro (são 34 opções); renomear atualiza todo o histórico e mantém o ícone; remover só tira a categoria da lista, sem mexer no que já foi lançado.
 - **Relatório**: totais do mês, gastos por categoria, gráfico dos últimos 6 meses e um resumo para compartilhar.
 - **Ajustes** (engrenagem): quantos dias antes avisar, categorias, backup/restauração e exportação para planilha (.csv).
 - **Lembretes no Calendário do iPhone**: em *Fixas*, o botão "Adicionar lembretes ao Calendário" gera eventos repetidos com alerta antes e no dia do vencimento. Assim o iPhone avisa mesmo com o app fechado.
@@ -23,10 +24,10 @@ Para não perder dados, use sempre o app pelo ícone da tela de início (e não 
 ## Rodar no computador
 
 ```powershell
-python -m http.server 8517 --directory D:\Projetos\RadarFin
+python -m http.server 8530 --directory D:\Projetos\RadarFin
 ```
 
-Abra http://localhost:8517
+Abra http://localhost:8530
 
 ## Colocar no iPhone
 
@@ -36,7 +37,7 @@ No iPhone: abra o link no **Safari** → botão **Compartilhar** → **Adicionar
 
 ## Atualizar o app
 
-1. Altere os arquivos e aumente a versão em `sw.js` (`radarfin-v1` → `radarfin-v2`).
+1. Altere os arquivos e aumente a versão em `sw.js` (ex.: `radarfin-v6` → `radarfin-v7`).
 2. `git commit` e `git push`. O GitHub Pages publica sozinho em cerca de 1 minuto.
 3. Feche e abra o app no iPhone (às vezes duas vezes) para carregar a nova versão. Os dados não são apagados.
 
