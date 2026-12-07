@@ -1,6 +1,6 @@
 // Service worker: deixa o RadarFin abrir sem internet.
 // Ao publicar uma versão nova, aumente o número abaixo.
-const CACHE = 'radarfin-v7';
+const CACHE = 'radarfin-v8';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -14,15 +14,18 @@ self.addEventListener('activate', (e) => {
 });
 
 // Rede primeiro (pega atualizações), cache se estiver offline.
+// Só guarda respostas boas: se o site sair do ar (404, 500...), o app continua abrindo pelo cache.
+const fromCache = (req) => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('index.html'));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
+        if (!res.ok) return fromCache(e.request).then((r) => r || res);
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));
         return res;
       })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('index.html')))
+      .catch(() => fromCache(e.request))
   );
 });
