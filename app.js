@@ -559,6 +559,25 @@ function bindAmount(input) {
 }
 const typeSeg = (type) => segHTML('type', [['out', 'Saída'], ['in', 'Entrada']], type);
 
+/* Histórico de descrições: uma descrição já usada puxa a categoria da última vez. */
+const descKey = (s) => String(s || '').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[̀-ͯ]/g, '');
+function descHistory(type) {
+  const map = new Map(); // chave da descrição → { desc, cat, date } mais recente
+  const add = (desc, cat, date) => {
+    const k = descKey(desc);
+    if (!k || !cat) return;
+    const cur = map.get(k);
+    if (!cur || date >= cur.date) map.set(k, { desc: String(desc).trim(), cat, date });
+  };
+  state.rec.forEach((r) => {
+    if (r.type !== type) return;
+    add(r.desc, r.cat, r.start);
+    (r.versions || []).forEach((v) => add(v.desc, v.cat, v.from));
+  });
+  state.tx.forEach((t) => t.type === type && add(t.desc, t.cat, t.date));
+  return map;
+}
+
 /** Novo lançamento (avulso ou conta fixa) e edição de lançamento. */
 function openTxForm(tx, preset = {}) {
   const editing = !!tx;
@@ -567,8 +586,10 @@ function openTxForm(tx, preset = {}) {
   const html = `<form id="txForm" autocomplete="off">
     ${typeSeg(t.type)}
     <label class="field"><span>Valor</span><input class="amount" name="amount" inputmode="decimal" placeholder="0,00" value="${moneyInput(t.amount)}" required></label>
-    <label class="field"><span>Descrição</span><input name="desc" value="${esc(t.desc)}" placeholder="Ex.: Mercado, Aluguel, Salário" required maxlength="80"></label>
+    <label class="field"><span>Descrição</span><input name="desc" list="descList" value="${esc(t.desc)}" placeholder="Ex.: Mercado, Aluguel, Salário" required maxlength="80"></label>
+    <datalist id="descList"></datalist>
     <label class="field"><span>Categoria</span><select name="cat">${catOptions(t.type, t.cat)}</select></label>
+    <p class="hint cat-hint" id="catHint" hidden></p>
     ${editing ? '' : `<div class="field"><span>Repete</span>${segHTML('repeat', [['nao', 'Não repete'], ['mensal', 'Todo mês'], ['anual', 'Todo ano']], preset.repeat || 'nao')}</div>`}
     <div class="grid2">
       <label class="field"><span id="dateLbl">Data</span><input type="date" name="date" value="${t.date}" required></label>
@@ -596,7 +617,32 @@ function openTxForm(tx, preset = {}) {
       if (r === 'anual') hint.textContent = `Todo ano em ${shortDate(d)}, a partir de ${d.slice(0, 4)}.`;
       $('#txSubmit', root).textContent = editing ? 'Salvar alterações' : r === 'nao' ? 'Adicionar' : 'Criar conta fixa';
     };
-    bindSeg(root, 'type', (type) => { f.cat.innerHTML = catOptions(type, lastCat(type)); sync(); });
+    // Sugestão de categoria: só em lançamento novo e só até a pessoa escolher a categoria na mão.
+    let hist = descHistory(t.type);
+    let catTouched = editing;
+    const catHint = $('#catHint', root);
+    const fillDescList = () => {
+      $('#descList', root).innerHTML = [...hist.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 300)
+        .map((h) => `<option value="${esc(h.desc)}"></option>`).join('');
+    };
+    const suggestCat = () => {
+      if (catTouched) return;
+      const h = hist.get(descKey(f.desc.value));
+      const type = segVal(root, 'type');
+      const ok = h && state.cats[type].includes(h.cat);
+      if (ok) f.cat.value = h.cat;
+      else if (!catHint.hidden) f.cat.value = lastCat(type); // a descrição mudou: desfaz a sugestão
+      catHint.hidden = !ok;
+      if (ok) catHint.textContent = `Mesma categoria da última vez que você lançou "${h.desc}".`;
+    };
+    fillDescList();
+    f.desc.addEventListener('input', suggestCat);
+    f.cat.addEventListener('change', () => { catTouched = true; catHint.hidden = true; });
+    bindSeg(root, 'type', (type) => {
+      f.cat.innerHTML = catOptions(type, lastCat(type));
+      catTouched = editing; catHint.hidden = true;
+      hist = descHistory(type); fillDescList(); suggestCat(); sync();
+    });
     bindSeg(root, 'repeat', (r) => { if (r !== 'nao') f.paid.checked = false; sync(); });
     f.date.addEventListener('change', sync);
     sync();
