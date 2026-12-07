@@ -45,6 +45,6 @@ No iPhone: abra o link no **Safari** → botão **Compartilhar** → **Adicionar
 
 O desenho fica em `icons/icon.svg` (quadrado, sem cantos arredondados: o iPhone arredonda sozinho).
 Os PNGs `icon-180`, `icon-192` e `icon-512` são gerados a partir dele, por exemplo com o Edge em modo headless (`--screenshot --window-size=N,N` numa página que mostra o SVG no tamanho N).
-O iPhone guarda o ícone de quando o app foi adicionado: para ver um ícone novo, remova o app da tela de início e adicione de novo pelo Safari. Os dados continuam lá.
+O iPhone guarda o ícone de quando o app foi adicionado. Para ver um ícone novo é preciso remover o app da tela de início e adicionar de novo pelo Safari, **mas remover o app apaga os dados dele**. Antes, faça **Ajustes → Fazer backup**; depois de adicionar de novo, use **Ajustes → Restaurar backup**.
 
 Os commits deste repositório usam o e-mail privado do GitHub (`...@users.noreply.github.com`), configurado só aqui com `git config user.email`.
