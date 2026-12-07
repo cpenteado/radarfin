@@ -15,7 +15,7 @@ self.addEventListener('activate', (e) => {
 
 // Rede primeiro (pega atualizações), cache se estiver offline.
 // Só guarda respostas boas: se o site sair do ar (404, 500...), o app continua abrindo pelo cache.
-const fromCache = (req) => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('index.html'));
+const fromCache = (req) => caches.match(req, { ignoreSearch: true }).then((r) => r || (req.mode === 'navigate' ? caches.match('index.html') : undefined));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
