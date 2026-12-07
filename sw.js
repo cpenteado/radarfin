@@ -1,6 +1,6 @@
 // Service worker: deixa o RadarFin abrir sem internet.
 // Ao publicar uma versão nova, aumente o número abaixo.
-const CACHE = 'radarfin-v8';
+const CACHE = 'radarfin-v9';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

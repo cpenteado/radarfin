@@ -18,7 +18,8 @@ Controle pessoal de finanças para iPhone: entradas e saídas, contas fixas, lem
 ## Onde ficam os dados
 
 Só no próprio iPhone (armazenamento local do app). Nada vai para servidor nenhum.
-Por isso, faça **Ajustes → Fazer backup** de vez em quando e salve o arquivo no iCloud Drive.
+Por isso, faça **Ajustes → Fazer backup** de vez em quando: abre o menu de compartilhar do iPhone; escolha **Salvar em Arquivos** e uma pasta do iCloud Drive.
+Quando há alterações sem backup há mais de 7 dias (ou nunca houve backup), o Início mostra um aviso com o botão **Fazer backup**. O aviso some depois do backup ou de uma restauração.
 Para não perder dados, use sempre o app pelo ícone da tela de início (e não por uma aba do Safari).
 
 ## Rodar no computador

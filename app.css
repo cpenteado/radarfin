@@ -205,6 +205,17 @@ button.row:active { background: color-mix(in srgb, var(--line) 60%, transparent)
 }
 .empty button { margin-top: 10px; }
 
+/* Aviso de backup (Início) */
+.backup-note {
+  margin-top: 16px; padding: 14px 16px; border-radius: 16px;
+  background: color-mix(in srgb, var(--warn) 10%, var(--surface));
+  border: 1.5px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
+}
+.backup-title { margin: 0; font-weight: 600; }
+.backup-sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.hint.backup-age { margin: 0 2px 4px; font-weight: 600; color: var(--ink); }
+
 /* Filtros */
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
 .seg button { border: 0; background: none; border-radius: 9px; padding: 8px 6px; font-size: 14px; color: var(--muted); }

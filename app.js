@@ -55,7 +55,10 @@ function normalize(s) {
   if ((s.version || 1) < 2) insertCat(n.cats.out, 'Delivery', 'Alimentação');
   return n;
 }
-function save() {
+// Toda alteração marca lastChange, para o aviso de backup saber se há algo novo.
+// { quiet: true } grava sem marcar (usado ao registrar o próprio backup).
+function save({ quiet = false } = {}) {
+  if (!quiet) state.settings.lastChange = Date.now();
   localStorage.setItem(KEY, JSON.stringify(state));
 }
 
@@ -357,6 +360,7 @@ function renderInicio() {
       <div class="out right">Saídas<b>${money(tot.out)}</b></div>
     </div>
   </section>
+  ${backupNoticeHTML()}
 
   <section class="section">
     <div class="section-head"><h2>Próximos vencimentos</h2><span class="muted" style="font-size:13px">até ${shortDate(addDays(todayStr(), days))}</span></div>
@@ -371,6 +375,50 @@ function renderInicio() {
       ? `<div class="list">${recent.map(txRow).join('')}</div>`
       : `<div class="empty">Nenhum lançamento em ${monthName(ui.ym)}.<br><button class="btn small" data-act="new-tx">Adicionar lançamento</button></div>`}
   </section>`;
+}
+
+/* ================= Aviso de backup ================= */
+// Remover o app da tela de início apaga os dados, então o Início avisa quando
+// há alterações sem backup há mais de BACKUP_DAYS dias (ou nunca houve backup).
+const BACKUP_DAYS = 7;
+const DAY_MS = 86400000;
+
+function backupAge() {
+  const last = Number(state.settings.lastBackup) || 0;
+  return last ? Math.floor((Date.now() - last) / DAY_MS) : null;
+}
+function backupDue() {
+  if (!state.tx.length && !state.rec.length) return false;
+  const last = Number(state.settings.lastBackup) || 0;
+  if (!last) return true;
+  const changed = (Number(state.settings.lastChange) || 0) > last;
+  return changed && Date.now() - last >= BACKUP_DAYS * DAY_MS;
+}
+function backupAgeText() {
+  const d = backupAge();
+  if (d === null) return 'Nenhum backup feito neste aparelho';
+  if (d === 0) return 'Último backup hoje';
+  if (d === 1) return 'Último backup ontem';
+  return `Último backup há ${d} dias`;
+}
+function backupNoticeHTML() {
+  if (!backupDue()) return '';
+  return `<section class="backup-note" aria-label="Backup">
+    <div>
+      <p class="backup-title">${backupAgeText()}</p>
+      <p class="backup-sub">Se o app for removido da tela de início, os dados somem junto. Salve uma cópia no iCloud Drive.</p>
+    </div>
+    <button class="btn small" data-act="backup">Fazer backup</button>
+  </section>`;
+}
+
+// Abre o menu de compartilhar ("Salvar em Arquivos") e só registra o backup se não foi cancelado.
+async function doBackup() {
+  const ok = await downloadFile(`radarfin-backup-${todayStr()}.json`, 'application/json', JSON.stringify(state, null, 2));
+  if (!ok) return false;
+  state.settings.lastBackup = Date.now();
+  save({ quiet: true }); render(); toast('Backup feito');
+  return true;
 }
 
 function txOfMonth(ym) {
@@ -906,8 +954,9 @@ function openSettings() {
 
     <div class="settings-group">
       <h3>Seus dados</h3>
-      <p class="hint" style="margin-top:0">Tudo fica guardado só neste aparelho. Faça um backup de vez em quando e guarde no iCloud Drive.</p>
-      <button class="btn ghost" id="backup">Fazer backup (arquivo .json)</button>
+      <p class="hint" style="margin-top:0">Tudo fica guardado só neste aparelho, e remover o app da tela de início apaga os dados. Faça backup e escolha <b>Salvar em Arquivos</b> no iCloud Drive.</p>
+      <p class="hint backup-age" id="backupAge">${backupAgeText()}</p>
+      <button class="btn ghost" id="backup">Fazer backup</button>
       <button class="btn ghost" id="restore">Restaurar backup</button>
       <input type="file" id="restoreFile" accept="application/json,.json" hidden>
       <button class="btn ghost" id="csv">Exportar planilha (.csv)</button>
@@ -917,8 +966,8 @@ function openSettings() {
   openSheet('Ajustes', html, (root) => {
     $('#remindSel', root).addEventListener('change', (e) => { s.remindDays = Number(e.target.value); save(); render(); toast('Aviso atualizado'); });
     $('#cats', root).addEventListener('click', () => openCategories('out'));
-    $('#backup', root).addEventListener('click', () => {
-      downloadFile(`radarfin-backup-${todayStr()}.json`, 'application/json', JSON.stringify(state, null, 2));
+    $('#backup', root).addEventListener('click', async () => {
+      if (await doBackup()) $('#backupAge', root).textContent = backupAgeText();
     });
     $('#restore', root).addEventListener('click', () => $('#restoreFile', root).click());
     $('#restoreFile', root).addEventListener('change', async (e) => {
@@ -927,7 +976,10 @@ function openSettings() {
         const data = JSON.parse(await file.text());
         if (!Array.isArray(data.tx) || !Array.isArray(data.rec)) throw new Error('formato');
         if (!confirm(`Substituir os dados atuais por este backup (${data.tx.length} lançamentos, ${data.rec.length} contas fixas)?`)) return;
-        state = normalize(data); save(); closeSheet(); render(); toast('Backup restaurado');
+        state = normalize(data);
+        // Os dados agora são iguais ao arquivo restaurado, que já é um backup.
+        state.settings.lastBackup = state.settings.lastChange = Date.now();
+        save({ quiet: true }); closeSheet(); render(); toast('Backup restaurado');
       } catch { toast('Este arquivo não é um backup do RadarFin'); }
     });
     $('#csv', root).addEventListener('click', exportCSV);
@@ -941,15 +993,17 @@ function openSettings() {
 /* ================= Exportações ================= */
 const isTouch = () => matchMedia('(pointer: coarse)').matches;
 
+// Devolve false se a pessoa cancelou o menu de compartilhar.
 async function downloadFile(name, mime, content) {
   const file = new File([content], name, { type: mime });
   if (isTouch() && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], title: name }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
   }
   const url = URL.createObjectURL(file);
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
 }
 
 function exportCSV() {
@@ -1036,6 +1090,7 @@ view.addEventListener('click', (e) => {
   else if (act === 'toggle-balance') { ui.showBalance = !ui.showBalance; render(); $('[data-act="toggle-balance"]')?.focus(); }
   else if (act === 'goto') { ui.tab = b.dataset.tab; render(); scrollTo(0, 0); }
   else if (act === 'ics') exportICS();
+  else if (act === 'backup') doBackup();
   else if (act === 'share-report') shareReport();
 });
 
