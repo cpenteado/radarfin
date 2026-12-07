@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Ícone do RadarFin (fonte). Quadrado sem cantos arredondados: o iPhone arredonda sozinho.
+       Para gerar os PNGs: ver README, seção "Ícone do app". -->
+  <rect width="120" height="120" fill="#16233A"/>
+  <circle cx="60" cy="60" r="38" fill="none" stroke="#7C93FF" stroke-opacity=".35" stroke-width="3"/>
+  <circle cx="60" cy="60" r="22" fill="none" stroke="#7C93FF" stroke-opacity=".35" stroke-width="3"/>
+  <path d="M60 60 L60 22 A38 38 0 0 1 92.9 41 Z" fill="#7C93FF" fill-opacity=".28"/>
+  <path d="M60 60 L92.9 41" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="4.5" fill="#FFFFFF"/>
+  <circle cx="80" cy="34" r="5.5" fill="#47C38A"/>
+  <circle cx="40" cy="78" r="4.5" fill="#F0677E"/>
+</svg>

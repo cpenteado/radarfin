@@ -41,4 +41,10 @@ No iPhone: abra o link no **Safari** → botão **Compartilhar** → **Adicionar
 2. `git commit` e `git push`. O GitHub Pages publica sozinho em cerca de 1 minuto.
 3. Feche e abra o app no iPhone (às vezes duas vezes) para carregar a nova versão. Os dados não são apagados.
 
+## Ícone do app
+
+O desenho fica em `icons/icon.svg` (quadrado, sem cantos arredondados: o iPhone arredonda sozinho).
+Os PNGs `icon-180`, `icon-192` e `icon-512` são gerados a partir dele, por exemplo com o Edge em modo headless (`--screenshot --window-size=N,N` numa página que mostra o SVG no tamanho N).
+O iPhone guarda o ícone de quando o app foi adicionado: para ver um ícone novo, remova o app da tela de início e adicione de novo pelo Safari. Os dados continuam lá.
+
 Os commits deste repositório usam o e-mail privado do GitHub (`...@users.noreply.github.com`), configurado só aqui com `git config user.email`.
