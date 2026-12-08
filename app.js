@@ -572,10 +572,14 @@ const sheetBody = $('#sheetBody');
 
 function openSheet(title, html, onMount) {
   sheetBody.innerHTML = `<div class="grabber"></div>
-    <div class="sheet-head"><h2>${title}</h2><button class="x" data-close>Fechar</button></div>${html}`;
+    <div class="sheet-head"><h2 tabindex="-1">${title}</h2><button class="x" data-close>Fechar</button></div>${html}`;
   if (!sheet.open) sheet.showModal();
   sheetBody.scrollTop = 0;
   onMount && onMount(sheetBody);
+  // O showModal() foca o primeiro botão ("Fechar") e o Safari desenha o contorno de foco nele.
+  // Se nenhum campo foi focado de propósito (ex.: Valor no "+"), o foco fica no título.
+  const act = document.activeElement;
+  if (!sheetBody.contains(act) || act.matches('[data-close]')) $('.sheet-head h2', sheetBody).focus({ preventScroll: true });
 }
 function closeSheet() { sheet.close(); }
 sheet.addEventListener('click', (e) => {

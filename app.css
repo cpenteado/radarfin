@@ -260,6 +260,7 @@ button.row:active { background: color-mix(in srgb, var(--line) 60%, transparent)
 .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .sheet-head h2 { margin: 0; font: 600 20px var(--num); }
 .sheet-head .x { border: 0; background: none; color: var(--accent); font-size: 16px; padding: 6px 0; }
+.sheet-head h2:focus { outline: none; }
 
 .field { display: grid; gap: 5px; margin-top: 14px; }
 .field > span { font-size: 13px; color: var(--muted); }
